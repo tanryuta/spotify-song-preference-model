@@ -1,0 +1,5 @@
+# Kaggle dataset: download it yourself, don't commit it
+data/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
