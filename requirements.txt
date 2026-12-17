@@ -1,4 +1,7 @@
 pandas
 numpy
+scipy
 matplotlib
-scikit-learn
+scikit-learn>=1.3
+joblib
+# to run the notebook: pip install jupyter
