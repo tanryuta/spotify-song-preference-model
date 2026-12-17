@@ -1,0 +1,736 @@
+{
+ "data": {
+  "songs": 2017.0,
+  "distinct artists": 1343.0,
+  "missing values": 0.0,
+  "share liked (target = 1)": 0.506,
+  "exact duplicate rows": 5.0,
+  "repeated songs (same title + artist)": 36.0,
+  "songs by artists with 2 or more songs": 1015.0
+ },
+ "split": {
+  "train_songs": 1640,
+  "train_artists": 1074,
+  "test_songs": 377,
+  "test_artists": 269,
+  "shared_artists": 0
+ },
+ "schemes": {
+  "Logistic regression|audio only|A. random": 0.6543,
+  "Random forest|audio only|A. random": 0.7799,
+  "Logistic regression|audio + artist|A. random": 0.8152,
+  "Random forest|audio + artist|A. random": 0.8494,
+  "Logistic regression|audio only|B. song never split": 0.6537,
+  "Random forest|audio only|B. song never split": 0.7701,
+  "Logistic regression|audio + artist|B. song never split": 0.8152,
+  "Random forest|audio + artist|B. song never split": 0.8512,
+  "Logistic regression|audio only|C. grouped by artist": 0.6543,
+  "Random forest|audio only|C. grouped by artist": 0.7585,
+  "Logistic regression|audio + artist|C. grouped by artist": 0.6494,
+  "Random forest|audio + artist|C. grouped by artist": 0.7427
+ },
+ "ablation": [
+  {
+   "model": "Logistic regression",
+   "prep": "raw",
+   "acc": 0.6429,
+   "auc": 0.6903,
+   "d_acc": -0.0061,
+   "se_acc": 0.0085,
+   "d_auc": -0.0074,
+   "se_auc": 0.007
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "raw",
+   "acc": 0.5626,
+   "auc": 0.6052,
+   "d_acc": -0.1669,
+   "se_acc": 0.0181,
+   "d_auc": -0.2045,
+   "se_auc": 0.0217
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "raw",
+   "acc": 0.5805,
+   "auc": 0.6121,
+   "d_acc": -0.1108,
+   "se_acc": 0.0195,
+   "d_auc": -0.1489,
+   "se_auc": 0.0215
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "scale",
+   "acc": 0.649,
+   "auc": 0.6977,
+   "d_acc": 0.0,
+   "se_acc": 0.0,
+   "d_auc": 0.0,
+   "se_auc": 0.0
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "scale",
+   "acc": 0.7295,
+   "auc": 0.8097,
+   "d_acc": 0.0,
+   "se_acc": 0.0,
+   "d_auc": 0.0,
+   "se_auc": 0.0
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "scale",
+   "acc": 0.6913,
+   "auc": 0.761,
+   "d_acc": 0.0,
+   "se_acc": 0.0,
+   "d_auc": 0.0,
+   "se_auc": 0.0
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "scale_ohe",
+   "acc": 0.6573,
+   "auc": 0.6998,
+   "d_acc": 0.0083,
+   "se_acc": 0.0095,
+   "d_auc": 0.0021,
+   "se_auc": 0.0055
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "scale_ohe",
+   "acc": 0.736,
+   "auc": 0.8131,
+   "d_acc": 0.0065,
+   "se_acc": 0.0083,
+   "d_auc": 0.0034,
+   "se_auc": 0.0047
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "scale_ohe",
+   "acc": 0.7053,
+   "auc": 0.7777,
+   "d_acc": 0.014,
+   "se_acc": 0.012,
+   "d_auc": 0.0167,
+   "se_auc": 0.0089
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "scale_drop_cats",
+   "acc": 0.6573,
+   "auc": 0.6968,
+   "d_acc": 0.0083,
+   "se_acc": 0.0066,
+   "d_auc": -0.0009,
+   "se_auc": 0.0028
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "scale_drop_cats",
+   "acc": 0.738,
+   "auc": 0.8156,
+   "d_acc": 0.0085,
+   "se_acc": 0.0101,
+   "d_auc": 0.0058,
+   "se_auc": 0.0035
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "scale_drop_cats",
+   "acc": 0.7071,
+   "auc": 0.7752,
+   "d_acc": 0.0159,
+   "se_acc": 0.016,
+   "d_auc": 0.0142,
+   "se_auc": 0.0137
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "log1p_scale_ohe",
+   "acc": 0.6528,
+   "auc": 0.6973,
+   "d_acc": 0.0039,
+   "se_acc": 0.0088,
+   "d_auc": -0.0004,
+   "se_auc": 0.006
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "log1p_scale_ohe",
+   "acc": 0.7384,
+   "auc": 0.8195,
+   "d_acc": 0.0089,
+   "se_acc": 0.0103,
+   "d_auc": 0.0098,
+   "se_auc": 0.0043
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "log1p_scale_ohe",
+   "acc": 0.7112,
+   "auc": 0.7825,
+   "d_acc": 0.0199,
+   "se_acc": 0.0113,
+   "d_auc": 0.0215,
+   "se_auc": 0.0084
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "log_scale_ohe",
+   "acc": 0.6589,
+   "auc": 0.7082,
+   "d_acc": 0.01,
+   "se_acc": 0.0115,
+   "d_auc": 0.0105,
+   "se_auc": 0.0103
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "log_scale_ohe",
+   "acc": 0.7675,
+   "auc": 0.8402,
+   "d_acc": 0.038,
+   "se_acc": 0.0127,
+   "d_auc": 0.0304,
+   "se_auc": 0.0103
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "log_scale_ohe",
+   "acc": 0.7309,
+   "auc": 0.8125,
+   "d_acc": 0.0396,
+   "se_acc": 0.0141,
+   "d_auc": 0.0515,
+   "se_auc": 0.0144
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "yeo_ohe",
+   "acc": 0.6774,
+   "auc": 0.7249,
+   "d_acc": 0.0284,
+   "se_acc": 0.0152,
+   "d_auc": 0.0272,
+   "se_auc": 0.0101
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "yeo_ohe",
+   "acc": 0.7476,
+   "auc": 0.8252,
+   "d_acc": 0.0181,
+   "se_acc": 0.0127,
+   "d_auc": 0.0154,
+   "se_auc": 0.009
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "yeo_ohe",
+   "acc": 0.7218,
+   "auc": 0.7938,
+   "d_acc": 0.0305,
+   "se_acc": 0.0163,
+   "d_auc": 0.0328,
+   "se_auc": 0.0147
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "quantile_ohe",
+   "acc": 0.6778,
+   "auc": 0.7407,
+   "d_acc": 0.0289,
+   "se_acc": 0.0181,
+   "d_auc": 0.043,
+   "se_auc": 0.0143
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "quantile_ohe",
+   "acc": 0.7366,
+   "auc": 0.8119,
+   "d_acc": 0.0071,
+   "se_acc": 0.0132,
+   "d_auc": 0.0021,
+   "se_auc": 0.0118
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "quantile_ohe",
+   "acc": 0.7346,
+   "auc": 0.8119,
+   "d_acc": 0.0433,
+   "se_acc": 0.0138,
+   "d_auc": 0.0509,
+   "se_auc": 0.0156
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "robust_ohe",
+   "acc": 0.6573,
+   "auc": 0.6999,
+   "d_acc": 0.0083,
+   "se_acc": 0.0095,
+   "d_auc": 0.0022,
+   "se_auc": 0.0055
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "robust_ohe",
+   "acc": 0.7116,
+   "auc": 0.7772,
+   "d_acc": -0.0179,
+   "se_acc": 0.0097,
+   "d_auc": -0.0325,
+   "se_auc": 0.0102
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "robust_ohe",
+   "acc": 0.7092,
+   "auc": 0.7724,
+   "d_acc": 0.0179,
+   "se_acc": 0.0141,
+   "d_auc": 0.0114,
+   "se_auc": 0.0116
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "log_scale_ohe_flags",
+   "acc": 0.6707,
+   "auc": 0.7178,
+   "d_acc": 0.0218,
+   "se_acc": 0.011,
+   "d_auc": 0.0201,
+   "se_auc": 0.0105
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "log_scale_ohe_flags",
+   "acc": 0.7693,
+   "auc": 0.8411,
+   "d_acc": 0.0398,
+   "se_acc": 0.0128,
+   "d_auc": 0.0314,
+   "se_auc": 0.0102
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "log_scale_ohe_flags",
+   "acc": 0.7313,
+   "auc": 0.813,
+   "d_acc": 0.04,
+   "se_acc": 0.0135,
+   "d_auc": 0.0519,
+   "se_auc": 0.0138
+  },
+  {
+   "model": "Logistic regression",
+   "prep": "log_scale_no_cats",
+   "acc": 0.6555,
+   "auc": 0.7057,
+   "d_acc": 0.0065,
+   "se_acc": 0.0126,
+   "d_auc": 0.008,
+   "se_auc": 0.0099
+  },
+  {
+   "model": "SVM (RBF)",
+   "prep": "log_scale_no_cats",
+   "acc": 0.7652,
+   "auc": 0.8425,
+   "d_acc": 0.0358,
+   "se_acc": 0.0141,
+   "d_auc": 0.0328,
+   "se_auc": 0.0098
+  },
+  {
+   "model": "kNN (k=15)",
+   "prep": "log_scale_no_cats",
+   "acc": 0.7358,
+   "auc": 0.8131,
+   "d_acc": 0.0445,
+   "se_acc": 0.0182,
+   "d_auc": 0.0521,
+   "se_auc": 0.0162
+  }
+ ],
+ "recommended_preprocessing": {
+  "Logistic regression": {
+   "highest": "quantile_ohe",
+   "highest_acc": 0.6778,
+   "simplest_within_1se": "quantile_ohe",
+   "simplest_acc": 0.6778
+  },
+  "SVM (RBF)": {
+   "highest": "log_scale_ohe_flags",
+   "highest_acc": 0.7693,
+   "simplest_within_1se": "log_scale_no_cats",
+   "simplest_acc": 0.7652
+  },
+  "kNN (k=15)": {
+   "highest": "log_scale_no_cats",
+   "highest_acc": 0.7358,
+   "simplest_within_1se": "log_scale_no_cats",
+   "simplest_acc": 0.7358
+  }
+ },
+ "tree_invariance": [
+  {
+   "model": "Random forest",
+   "preprocessing": "raw",
+   "acc": 0.7622,
+   "auc": 0.8436
+  },
+  {
+   "model": "Gradient boosting",
+   "preprocessing": "raw",
+   "acc": 0.7608,
+   "auc": 0.8399
+  },
+  {
+   "model": "Random forest",
+   "preprocessing": "log_scale_no_cats",
+   "acc": 0.7612,
+   "auc": 0.8422
+  },
+  {
+   "model": "Gradient boosting",
+   "preprocessing": "log_scale_no_cats",
+   "acc": 0.76,
+   "auc": 0.8366
+  },
+  {
+   "model": "Random forest",
+   "preprocessing": "quantile_ohe",
+   "acc": 0.7614,
+   "auc": 0.842
+  },
+  {
+   "model": "Gradient boosting",
+   "preprocessing": "quantile_ohe",
+   "acc": 0.7661,
+   "auc": 0.842
+  }
+ ],
+ "nested_cv": {
+  "Random forest": {
+   "accuracy": 0.753,
+   "acc_sd": 0.0335,
+   "auc": 0.8431,
+   "auc_sd": 0.0281
+  },
+  "SVM (RBF)": {
+   "accuracy": 0.7683,
+   "acc_sd": 0.0268,
+   "auc": 0.8405,
+   "auc_sd": 0.0297
+  },
+  "Gradient boosting": {
+   "accuracy": 0.7567,
+   "acc_sd": 0.0386,
+   "auc": 0.8332,
+   "auc_sd": 0.0343
+  },
+  "kNN": {
+   "accuracy": 0.7287,
+   "acc_sd": 0.0228,
+   "auc": 0.8094,
+   "auc_sd": 0.0214
+  },
+  "Logistic regression": {
+   "accuracy": 0.6805,
+   "acc_sd": 0.0188,
+   "auc": 0.7427,
+   "auc_sd": 0.0284
+  }
+ },
+ "drop_one": [
+  {
+   "dropped": "instrumentalness",
+   "d_acc": -0.0409,
+   "se": 0.0128
+  },
+  {
+   "dropped": "danceability",
+   "d_acc": -0.0146,
+   "se": 0.0047
+  },
+  {
+   "dropped": "loudness",
+   "d_acc": -0.0122,
+   "se": 0.0068
+  },
+  {
+   "dropped": "energy",
+   "d_acc": -0.011,
+   "se": 0.0052
+  },
+  {
+   "dropped": "duration_ms",
+   "d_acc": -0.0055,
+   "se": 0.0076
+  },
+  {
+   "dropped": "valence",
+   "d_acc": -0.0049,
+   "se": 0.0079
+  },
+  {
+   "dropped": "speechiness",
+   "d_acc": -0.0038,
+   "se": 0.0087
+  },
+  {
+   "dropped": "tempo",
+   "d_acc": -0.0037,
+   "se": 0.0083
+  },
+  {
+   "dropped": "acousticness",
+   "d_acc": -0.0032,
+   "se": 0.0048
+  },
+  {
+   "dropped": "liveness",
+   "d_acc": 0.0008,
+   "se": 0.0061
+  }
+ ],
+ "title_text": {
+  "d_acc": -0.007921276739328282,
+  "se": 0.00650715166620558,
+  "vocab": 320.0
+ },
+ "dedupe": {
+  "removed": 30.0,
+  "acc_deduped": 0.7614906832298138,
+  "acc_all": 0.7670723205656529
+ },
+ "ensemble": {
+  "models": [
+   {
+    "model": "SVM",
+    "acc": 0.764,
+    "auc": 0.8407
+   },
+   {
+    "model": "Random forest",
+    "acc": 0.762,
+    "auc": 0.8429
+   },
+   {
+    "model": "Gradient boosting",
+    "acc": 0.7665,
+    "auc": 0.8412
+   },
+   {
+    "model": "Soft-vote ensemble",
+    "acc": 0.7699,
+    "auc": 0.8524
+   }
+  ],
+  "paired": [
+   {
+    "vs": "SVM",
+    "d_acc": 0.0059,
+    "se_acc": 0.0073,
+    "d_auc": 0.0117,
+    "se_auc": 0.0034
+   },
+   {
+    "vs": "Random forest",
+    "d_acc": 0.0079,
+    "se_acc": 0.008,
+    "d_auc": 0.0095,
+    "se_auc": 0.0033
+   },
+   {
+    "vs": "Gradient boosting",
+    "d_acc": 0.0035,
+    "se_acc": 0.0056,
+    "d_auc": 0.0112,
+    "se_auc": 0.0039
+   }
+  ]
+ },
+ "learning_curve": [
+  {
+   "frac": 0.2,
+   "SVM acc": 0.7369,
+   "SVM auc": 0.8007,
+   "Random forest acc": 0.729,
+   "Random forest auc": 0.8032,
+   "songs": 262
+  },
+  {
+   "frac": 0.4,
+   "SVM acc": 0.7509,
+   "SVM auc": 0.8205,
+   "Random forest acc": 0.7463,
+   "Random forest auc": 0.8288,
+   "songs": 524
+  },
+  {
+   "frac": 0.6,
+   "SVM acc": 0.7573,
+   "SVM auc": 0.8312,
+   "Random forest acc": 0.754,
+   "Random forest auc": 0.8327,
+   "songs": 787
+  },
+  {
+   "frac": 0.8,
+   "SVM acc": 0.7585,
+   "SVM auc": 0.8349,
+   "Random forest acc": 0.7528,
+   "Random forest auc": 0.8405,
+   "songs": 1049
+  },
+  {
+   "frac": 1.0,
+   "SVM acc": 0.764,
+   "SVM auc": 0.8403,
+   "Random forest acc": 0.7601,
+   "Random forest auc": 0.8436,
+   "songs": 1312
+  }
+ ],
+ "oof": {
+  "accuracy": 0.7658536585365854,
+  "auc": 0.8517850051535583,
+  "brier": 0.1594262442698927,
+  "logloss": 0.48979399625596165,
+  "precision_at_top": {
+   "10%": 0.9207317073170732,
+   "20%": 0.9024390243902439,
+   "30%": 0.8678861788617886,
+   "50%": 0.7719512195121951
+  },
+  "base_rate": 0.49573170731707317
+ },
+ "final_test": [
+  {
+   "model": "Dummy (majority class)",
+   "accuracy": 0.4509,
+   "ci_low": 0.3814,
+   "ci_high": 0.5277,
+   "auc": 0.5
+  },
+  {
+   "model": "Decision tree, depth 5 (hw2)",
+   "accuracy": 0.7268,
+   "ci_low": 0.6711,
+   "ci_high": 0.7742,
+   "auc": 0.7864
+  },
+  {
+   "model": "Logistic regression + StandardScaler",
+   "accuracy": 0.6737,
+   "ci_low": 0.6222,
+   "ci_high": 0.7222,
+   "auc": 0.7132
+  },
+  {
+   "model": "Random forest, no preprocessing",
+   "accuracy": 0.7878,
+   "ci_low": 0.7366,
+   "ci_high": 0.8351,
+   "auc": 0.8593
+  },
+  {
+   "model": "SVM (log + scale)",
+   "accuracy": 0.7878,
+   "ci_low": 0.7409,
+   "ci_high": 0.8351,
+   "auc": 0.8505
+  },
+  {
+   "model": "Random forest",
+   "accuracy": 0.7851,
+   "ci_low": 0.7345,
+   "ci_high": 0.8343,
+   "auc": 0.8566
+  },
+  {
+   "model": "Gradient boosting",
+   "accuracy": 0.748,
+   "ci_low": 0.702,
+   "ci_high": 0.7928,
+   "auc": 0.84
+  },
+  {
+   "model": "Soft-vote ensemble",
+   "accuracy": 0.7745,
+   "ci_low": 0.7257,
+   "ci_high": 0.8205,
+   "auc": 0.8602
+  }
+ ],
+ "final_ranking": {
+  "top 10%": 0.972972972972973,
+  "top 20%": 0.88,
+  "top 30%": 0.9026548672566371,
+  "base_rate": 0.5490716180371353
+ },
+ "known_artist_mode": [
+  {
+   "split": 123,
+   "mode": "audio only",
+   "seen_share": 0.4406,
+   "overall": 0.7822,
+   "seen_artists": 0.7584,
+   "new_artists": 0.8009
+  },
+  {
+   "split": 123,
+   "mode": "audio + artist",
+   "seen_share": 0.4406,
+   "overall": 0.854,
+   "seen_artists": 0.9382,
+   "new_artists": 0.7876
+  },
+  {
+   "split": 1,
+   "mode": "audio only",
+   "seen_share": 0.448,
+   "overall": 0.7525,
+   "seen_artists": 0.7956,
+   "new_artists": 0.7175
+  },
+  {
+   "split": 1,
+   "mode": "audio + artist",
+   "seen_share": 0.448,
+   "overall": 0.8243,
+   "seen_artists": 0.9448,
+   "new_artists": 0.7265
+  },
+  {
+   "split": 2,
+   "mode": "audio only",
+   "seen_share": 0.4554,
+   "overall": 0.7896,
+   "seen_artists": 0.7935,
+   "new_artists": 0.7864
+  },
+  {
+   "split": 2,
+   "mode": "audio + artist",
+   "seen_share": 0.4554,
+   "overall": 0.8515,
+   "seen_artists": 0.9457,
+   "new_artists": 0.7727
+  }
+ ],
+ "environment": {
+  "scikit_learn": "1.9.1",
+  "seed": 123
+ }
+}
