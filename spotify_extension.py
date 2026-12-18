@@ -31,7 +31,13 @@ Path("figures").mkdir(exist_ok=True)
 # near-unique per row, so they can't be used by these models as-is.
 
 # %%
-df = pd.read_csv("data/spotify.csv", index_col=0)
+DATA = Path("data/spotify.csv")
+if not DATA.exists():
+    raise SystemExit(
+        f"{DATA} not found. Download the Kaggle 'Spotify Song Attributes' dataset "
+        "(geomack/spotifyclassification) and save it as data/spotify.csv."
+    )
+df = pd.read_csv(DATA, index_col=0)
 df = df.drop(columns=["song_title", "artist"], errors="ignore")
 
 train_df, test_df = train_test_split(df, test_size=0.2, random_state=SEED)
