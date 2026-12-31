@@ -243,32 +243,32 @@
   {
    "model": "Logistic regression",
    "prep": "quantile_ohe",
-   "acc": 0.6778,
+   "acc": 0.6782,
    "auc": 0.7407,
-   "d_acc": 0.0289,
-   "se_acc": 0.0181,
+   "d_acc": 0.0293,
+   "se_acc": 0.0183,
    "d_auc": 0.043,
    "se_auc": 0.0143
   },
   {
    "model": "SVM (RBF)",
    "prep": "quantile_ohe",
-   "acc": 0.7366,
-   "auc": 0.8119,
-   "d_acc": 0.0071,
-   "se_acc": 0.0132,
-   "d_auc": 0.0021,
-   "se_auc": 0.0118
+   "acc": 0.737,
+   "auc": 0.8117,
+   "d_acc": 0.0075,
+   "se_acc": 0.0137,
+   "d_auc": 0.0019,
+   "se_auc": 0.0119
   },
   {
    "model": "kNN (k=15)",
    "prep": "quantile_ohe",
-   "acc": 0.7346,
-   "auc": 0.8119,
-   "d_acc": 0.0433,
-   "se_acc": 0.0138,
-   "d_auc": 0.0509,
-   "se_auc": 0.0156
+   "acc": 0.7364,
+   "auc": 0.8126,
+   "d_acc": 0.0451,
+   "se_acc": 0.0135,
+   "d_auc": 0.0516,
+   "se_auc": 0.0155
   },
   {
    "model": "Logistic regression",
@@ -364,9 +364,9 @@
  "recommended_preprocessing": {
   "Logistic regression": {
    "highest": "quantile_ohe",
-   "highest_acc": 0.6778,
+   "highest_acc": 0.6782,
    "simplest_within_1se": "quantile_ohe",
-   "simplest_acc": 0.6778
+   "simplest_acc": 0.6782
   },
   "SVM (RBF)": {
    "highest": "log_scale_ohe_flags",
@@ -375,8 +375,8 @@
    "simplest_acc": 0.7652
   },
   "kNN (k=15)": {
-   "highest": "log_scale_no_cats",
-   "highest_acc": 0.7358,
+   "highest": "quantile_ohe",
+   "highest_acc": 0.7364,
    "simplest_within_1se": "log_scale_no_cats",
    "simplest_acc": 0.7358
   }
@@ -409,8 +409,8 @@
   {
    "model": "Random forest",
    "preprocessing": "quantile_ohe",
-   "acc": 0.7614,
-   "auc": 0.842
+   "acc": 0.7616,
+   "auc": 0.8419
   },
   {
    "model": "Gradient boosting",
@@ -439,16 +439,16 @@
    "auc_sd": 0.0343
   },
   "kNN": {
-   "accuracy": 0.7287,
-   "acc_sd": 0.0228,
-   "auc": 0.8094,
-   "auc_sd": 0.0214
+   "accuracy": 0.7262,
+   "acc_sd": 0.0216,
+   "auc": 0.809,
+   "auc_sd": 0.0206
   },
   "Logistic regression": {
-   "accuracy": 0.6805,
-   "acc_sd": 0.0188,
+   "accuracy": 0.6811,
+   "acc_sd": 0.0182,
    "auc": 0.7427,
-   "auc_sd": 0.0284
+   "auc_sd": 0.0283
   }
  },
  "drop_one": [
@@ -730,7 +730,7 @@
   }
  ],
  "environment": {
-  "scikit_learn": "1.9.1",
+  "scikit_learn": "1.10.0",
   "seed": 123
  }
 }

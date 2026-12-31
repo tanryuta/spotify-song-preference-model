@@ -68,7 +68,7 @@ Nested cross-validation (outer folds measure, inner folds tune) with artist-grou
 | SVM, log + scale | 0.768 | 0.841 |
 | Gradient boosting | 0.757 | 0.833 |
 | Random forest | 0.753 | 0.843 |
-| kNN, quantile | 0.729 | 0.809 |
+| kNN, quantile | 0.726 | 0.809 |
 | Logistic regression, quantile | 0.681 | 0.743 |
 
 The top three are within about 1.5 points while the fold-to-fold spread is about 3 points: **statistically tied**. The chosen hyperparameters also jump around from fold to fold (the SVM's best `C` ranged from 0.9 to 82.6), which means the optimum is flat and more tuning would be fitting noise. Use sensible mid-range values: SVM `C=3, gamma=0.06`; forest 300 trees with `min_samples_leaf=2`; boosting `learning_rate=0.04`, 12 leaves.
