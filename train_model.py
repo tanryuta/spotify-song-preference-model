@@ -2,8 +2,10 @@
 
     python train_model.py                      # audio-only model (works for songs by ANY artist)
     python train_model.py --with-artist        # also uses the artist's past like-rate (needs an `artist` column)
+    python train_model.py --permutation-test 100   # also check that shuffled labels score at chance
 
 What it does (the protocol the notebook justifies, see docs/FINDINGS.md):
+  0. Refuse leaky inputs: no index, id, title or label column, and no artist or song on both sides.
   1. Hold out 20% of ARTISTS as a test set that is touched exactly once, at the end.
   2. Estimate performance with repeated, artist-grouped 5-fold CV on the training artists.
   3. Fit on the training artists, evaluate once on the held-out artists (with a 95% interval).
@@ -18,9 +20,10 @@ import joblib
 import numpy as np
 from sklearn.metrics import accuracy_score, roc_auc_score
 
-from spotify_model.data import FEATURES, artist_disjoint_split, load_spotify
-from spotify_model.evaluation import cluster_bootstrap_ci, make_splits, precision_at_top, score
-from spotify_model.models import make_ensemble
+from spotify_model.data import FEATURES, artist_disjoint_split, assert_no_overlap, check_features, load_spotify
+from spotify_model.evaluation import (cluster_bootstrap_ci, make_splits, permutation_check, precision_at_top,
+                                     score)
+from spotify_model.models import make_ensemble, make_rf
 
 
 def main(argv=None):
@@ -28,11 +31,15 @@ def main(argv=None):
     ap.add_argument("--data", default=None, help="path to the Kaggle CSV (default: data/spotify.csv or data.csv)")
     ap.add_argument("--out", default="models/song_model.joblib")
     ap.add_argument("--with-artist", action="store_true", help="add the artist's historical like-rate as a feature")
+    ap.add_argument("--permutation-test", type=int, default=0, metavar="N",
+                    help="also score a random forest on N shuffled copies of the labels (try 100; a few minutes)")
     args = ap.parse_args(argv)
 
     cols = FEATURES + (["artist"] if args.with_artist else [])
     df = load_spotify(args.data)
     train, test = artist_disjoint_split(df)
+    check_features(df[cols], allow_artist=args.with_artist)   # 0. leak guards
+    assert_no_overlap(train, test)
     print(f"{len(train)} training songs ({train.artist.nunique()} artists), {len(test)} held-out songs "
           f"({test.artist.nunique()} artists, none shared)")
 
@@ -41,6 +48,13 @@ def main(argv=None):
     cv = score(make_ensemble(args.with_artist), train[cols], train.target, splits)
     print(f"artist-grouped CV (10 folds): accuracy {cv['accuracy'].mean():.3f} +/- {cv['accuracy'].std():.3f}, "
           f"ROC AUC {cv['roc_auc'].mean():.3f} +/- {cv['roc_auc'].std():.3f}")
+
+    if args.permutation_test:
+        perm_splits = make_splits(train[cols], train.target, train.artist, n_splits=5, repeats=1)
+        real, perm, pval = permutation_check(make_rf(args.with_artist), train[cols], train.target, perm_splits,
+                                             n_permutations=args.permutation_test, n_jobs=-1)
+        print(f"permutation test (random forest, {args.permutation_test} shuffles): real ROC AUC {real:.3f}, "
+              f"shuffled {perm.mean():.3f} +/- {perm.std():.3f} (max {perm.max():.3f}), p = {pval:.3f}")
 
     # 3. one look at the held-out artists
     model = make_ensemble(args.with_artist).fit(train[cols], train.target)
