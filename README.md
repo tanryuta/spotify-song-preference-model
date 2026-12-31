@@ -64,6 +64,9 @@ held-out songs it ranks highest, 97% were liked (37 songs; the base rate is 55%)
   raised logistic regression by 16 points; when artists were held out it changed nothing. The gain was recognising artists.
 - **Preprocessing helps only the models that need it.** Scaling is essential for SVM and kNN (without it SVM drops 17 points)
   and a log transform of skewed features adds about 4 more; random forests and boosting are unaffected.
+- **The CSV is sorted by label**, so its unnamed index column predicts `target` perfectly. `train_model.py` refuses index,
+  id, title and label columns and any artist or song shared between train and test, and a permutation test puts
+  shuffled labels at chance (ROC AUC 0.499 ± 0.019 over 100 shuffles, against 0.845 on the real labels).
 - **A few features carry the signal** (`instrumentalness` most of all); key, mode, time signature and song-title words add nothing.
 
 **Limitations:** one listener's preferences, ~2,000 songs; results may not generalize to other
@@ -75,6 +78,7 @@ pip install -r requirements.txt
 python spotify_extension.py                 # the baseline comparison; charts go to figures/
 python train_model.py                       # validate with artist-grouped CV, test once, save models/song_model.joblib
 python train_model.py --with-artist         # optional mode that also uses the artist's past like-rate
+python train_model.py --permutation-test 100  # also check that shuffled labels score at chance (a few minutes)
 python predict.py --demo                    # rank held-out songs and compare with the real labels
 python predict.py --songs new_songs.csv     # rank your own candidates (audio-feature columns required)
 python -m unittest discover -s tests        # tests

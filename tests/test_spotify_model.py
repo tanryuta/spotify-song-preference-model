@@ -10,8 +10,10 @@ from sklearn.pipeline import make_pipeline
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from spotify_model.data import FEATURES, artist_disjoint_split, find_data, load_spotify
-from spotify_model.evaluation import (cluster_bootstrap_ci, corrected_diff, make_splits, precision_at_top)
+from spotify_model.data import (FEATURES, artist_disjoint_split, assert_no_overlap, check_features, find_data,
+                                load_spotify)
+from spotify_model.evaluation import (cluster_bootstrap_ci, corrected_diff, make_splits, permutation_check,
+                                     precision_at_top)
 from spotify_model.models import make_ensemble
 from spotify_model.preprocessing import KINDS, audio_flags, log_eps, make_preprocessor
 from predict import rank_songs
@@ -147,6 +149,61 @@ class Statistics(unittest.TestCase):
         self.assertLess(hi - lo, 0.3)                      # an interval, not the whole range
 
 
+class LeakGuards(unittest.TestCase):
+    """The leaks behind most inflated public scores on this dataset: row order, ids, titles, shared artists."""
+
+    def test_check_features_accepts_the_audio_features(self):
+        check_features(toy_frame()[FEATURES])
+        check_features(toy_frame()[FEATURES + ["artist"]], allow_artist=True)
+
+    def test_check_features_rejects_index_id_title_and_label_columns(self):
+        df = toy_frame()
+        df["Unnamed: 0"] = np.arange(len(df))
+        df["song_id"] = df.song_title
+        for col in ("Unnamed: 0", "song_title", "song_id", "target"):
+            with self.assertRaises(ValueError, msg=col):
+                check_features(df[FEATURES + [col]])
+
+    def test_check_features_rejects_artist_unless_allowed(self):
+        with self.assertRaises(ValueError):
+            check_features(toy_frame()[FEATURES + ["artist"]])
+
+    def test_check_features_rejects_row_order_under_any_name(self):
+        df = toy_frame()[FEATURES].copy()
+        df["track_number"] = np.random.RandomState(0).permutation(len(df))
+        with self.assertRaises(ValueError):
+            check_features(df)
+
+    def test_row_order_alone_predicts_a_label_sorted_file(self):
+        """Why the guard exists: sort a file by label, as the Kaggle CSV is, and the row number scores ~100%."""
+        df = toy_frame().sort_values("target", ascending=False).reset_index(drop=True)
+        X = pd.DataFrame({"row": np.arange(len(df))})
+        splits = make_splits(X, df.target, df.artist, n_splits=4, repeats=1)
+        from spotify_model.evaluation import score
+        acc = score(RandomForestClassifier(50, random_state=0), X, df.target, splits, scoring=("accuracy",))
+        self.assertGreater(acc["accuracy"].mean(), 0.95)
+
+    def test_assert_no_overlap_catches_a_shared_artist_or_song(self):
+        df = toy_frame()
+        df["song_id"] = df.song_title + " | " + df.artist
+        train, test = artist_disjoint_split(df)
+        assert_no_overlap(train, test)
+        with self.assertRaises(AssertionError):
+            assert_no_overlap(train, pd.concat([test, train.iloc[:1]]))
+
+    def test_permutation_check_puts_shuffled_labels_at_chance(self):
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.preprocessing import StandardScaler
+        df = toy_frame(n=300, n_artists=100)
+        X, y = df[FEATURES], df.target
+        splits = make_splits(X, y, df.artist, n_splits=5, repeats=1)
+        model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+        real, perm, p = permutation_check(model, X, y, splits, n_permutations=30)
+        self.assertGreater(real, 0.75)                    # the toy label is learnable
+        self.assertLess(abs(perm.mean() - 0.5), 0.05)     # shuffled labels score at chance
+        self.assertLess(p, 0.05)
+
+
 @unittest.skipUnless(any(Path(p).exists() for p in ("data/spotify.csv", "data.csv", "data/data.csv")),
                      "Kaggle CSV not present")
 class RealData(unittest.TestCase):
@@ -156,6 +213,18 @@ class RealData(unittest.TestCase):
         self.assertTrue(set(FEATURES) <= set(df.columns))
         self.assertAlmostEqual(df.target.mean(), 0.506, places=2)
         self.assertEqual(int(df.isna().sum().sum()), 0)
+
+    def test_the_csv_is_sorted_by_label_so_its_index_must_stay_out(self):
+        raw = pd.read_csv(find_data())
+        index_col = raw.columns[0]
+        self.assertTrue(raw.target.is_monotonic_decreasing)          # all liked rows come first
+        with self.assertRaises(ValueError):
+            check_features(raw[FEATURES + [index_col]])
+        check_features(load_spotify()[FEATURES])                    # the loader drops it
+
+    def test_held_out_split_shares_no_artist_or_song(self):
+        train, test = artist_disjoint_split(load_spotify())
+        assert_no_overlap(train, test)
 
 
 if __name__ == "__main__":

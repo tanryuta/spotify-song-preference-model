@@ -127,7 +127,8 @@ What to avoid: quoting the 84% random-split number as the headline; saying the e
 
 ## 10. Concepts, in plain language
 
-- **Data leakage.** Any way the validation data influences training. Examples here: the same artist on both sides of a split; fitting a scaler on all rows before splitting. Fix: group the folds, and fit every preprocessing step inside the pipeline.
+- **Data leakage.** Any way the validation data influences training. Examples here: the same artist on both sides of a split; fitting a scaler on all rows before splitting; keeping the CSV's unnamed index column, which predicts the label perfectly because the file is sorted with every liked song first. Fix: group the folds, fit every preprocessing step inside the pipeline, and let `check_features` and `assert_no_overlap` refuse leaky inputs.
+- **Permutation test.** Score the same model on shuffled labels many times. Shuffled scores should sit at chance (0.5 ROC AUC); here they average 0.499 against 0.845 on the real labels (random forest, 100 shuffles, artist-grouped folds), so the folds and features carry no hidden route to the label.
 - **Grouped cross-validation.** Folds that keep all rows of a group (an artist) together, so validation measures performance on new groups.
 - **Paired comparison and standard error.** Every variant is scored on identical folds, so only the difference matters; a difference smaller than about 2 standard errors is noise. The correction accounts for folds sharing training rows.
 - **Nested cross-validation.** Tuning and scoring on the same folds is optimistic. Nested CV tunes inside each training fold and scores on folds the tuner never saw.

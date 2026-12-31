@@ -48,3 +48,20 @@ def precision_at_top(y, p, fraction: float):
     y = np.asarray(y)
     top = np.argsort(-np.asarray(p))[: max(1, int(len(y) * fraction))]
     return y[top].mean()
+
+
+def permutation_check(model, X, y, splits, n_permutations: int = 100, scoring: str = "roc_auc",
+                      seed: int = 0, n_jobs=None):
+    """Score the model on the real labels and on `n_permutations` shuffled copies of them.
+
+    Uses the same (artist-grouped) folds for every run. With no leak, the shuffled scores sit near
+    chance (0.5 AUC) and the real score sits far above them. A shuffled score well above chance means
+    the folds or features carry information about the labels that is not taste (for example row order).
+    The labels are shuffled across all songs, not within artists, so artist-level taste is destroyed too.
+
+    Returns (real score, array of shuffled scores, p-value).
+    """
+    from sklearn.model_selection import permutation_test_score
+    real, perm, p = permutation_test_score(model, X, y, cv=list(splits), n_permutations=n_permutations,
+                                           scoring=scoring, random_state=seed, n_jobs=n_jobs)
+    return real, perm, p
